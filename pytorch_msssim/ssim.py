@@ -34,10 +34,15 @@ def gaussian_filter(input: Tensor, win: Tensor) -> Tensor:
         torch.Tensor: blurred tensors
     """
     assert all([ws == 1 for ws in win.shape[1:-1]]), win.shape
+    # Match the cached 1-D kernel to the input after singleton spatial axes are squeezed.
     if len(input.shape) == 4:
         conv = F.conv2d
+        if win.dim() == 5:
+            win = win.squeeze(2)
     elif len(input.shape) == 5:
         conv = F.conv3d
+        if win.dim() == 4:
+            win = win.unsqueeze(2)
     else:
         raise NotImplementedError(input.shape)
 
